@@ -1,0 +1,5 @@
+Copy the folder  pose_v1/weights/best_ncnn_model  (from pde3802_pose_v1.zip / Google Drive)
+into this folder, so you have:
+    models/best_ncnn_model/model.ncnn.param
+    models/best_ncnn_model/model.ncnn.bin
+    models/best_ncnn_model/metadata.yaml
