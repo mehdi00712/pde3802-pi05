@@ -22,6 +22,7 @@ PKG = os.path.dirname(HERE)
 sys.path.insert(0, PKG)
 from pde3802_vision.geometry import (ArucoDetector, build_object_models, draw_pose,  # noqa: E402
                                      load_camera, load_yaml, solve_object_pose)
+from pde3802_vision.pose_model import PoseModel  # noqa: E402  (NCNN, no PyTorch)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", default=os.path.join(PKG, "models", "best_ncnn_model"))
@@ -32,35 +33,29 @@ ap.add_argument("--index", type=int, default=0)
 ap.add_argument("--picamera2", action="store_true")
 args = ap.parse_args()
 
-from ultralytics import YOLO  # noqa: E402
-
 cfg = load_yaml(args.objects)
 K, dist = load_camera(args.camera)
 models3d = build_object_models(cfg)
-model = YOLO(args.model, task="pose")
+model = PoseModel(args.model, imgsz=cfg["model"]["imgsz"])
 aruco = ArucoDetector(cfg["aruco"]["dictionary"], cfg["aruco"]["marker_size"])
 names = {int(k): v for k, v in cfg["aruco"]["markers"].items()}
 
 
 def run(frame):
     frame = cv2.resize(frame, (640, 480))
-    res = model.predict(frame, imgsz=cfg["model"]["imgsz"], conf=cfg["model"]["conf"], verbose=False)[0]
     lines = []
-    if res.keypoints is not None:
-        for i in range(len(res.boxes)):
-            name = model.names[int(res.boxes.cls[i])]
-            xy = res.keypoints.xy[i].cpu().numpy()
-            kc = res.keypoints.conf[i].cpu().numpy() if res.keypoints.conf is not None else None
-            for j, (x, y) in enumerate(xy):
-                if (kc is None or kc[j] >= cfg["model"]["kpt_conf"]) and (x > 0 or y > 0):
-                    cv2.circle(frame, (int(x), int(y)), 4, (0, 0, 255), -1)
-                    cv2.putText(frame, str(j), (int(x) + 4, int(y) - 4), 0, 0.4, (0, 0, 255), 1)
-            if name in models3d:
-                pose = solve_object_pose(models3d[name], xy, kc, K, dist, cfg["model"]["kpt_conf"])
-                if pose:
-                    draw_pose(frame, pose, K, dist, name)
-                    lines.append(f"{name:8s} xyz(m)={np.round(pose.tvec_m, 3)}  "
-                                 f"pts={pose.n_points} err={pose.reproj_err_px:.1f}px")
+    for d in model.predict(frame, conf=cfg["model"]["conf"]):
+        name, xy, kc = d.name, d.kpts_xy, d.kpts_conf
+        for j, (x, y) in enumerate(xy):
+            if kc[j] >= cfg["model"]["kpt_conf"] and (x > 0 or y > 0):
+                cv2.circle(frame, (int(x), int(y)), 4, (0, 0, 255), -1)
+                cv2.putText(frame, str(j), (int(x) + 4, int(y) - 4), 0, 0.4, (0, 0, 255), 1)
+        if name in models3d:
+            pose = solve_object_pose(models3d[name], xy, kc, K, dist, cfg["model"]["kpt_conf"])
+            if pose:
+                draw_pose(frame, pose, K, dist, name)
+                lines.append(f"{name:8s} conf={d.conf:.2f} xyz(m)={np.round(pose.tvec_m, 3)}  "
+                             f"pts={pose.n_points} err={pose.reproj_err_px:.1f}px")
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     for mid, (pose, corners) in aruco.detect(gray, K, dist).items():
         label = names.get(mid, f"aruco_{mid}")
@@ -82,7 +77,7 @@ if args.picamera2:
     cam = Picamera2()
     cam.configure(cam.create_video_configuration(main={"size": (640, 480), "format": "RGB888"}))
     cam.start()
-    grab = lambda: cv2.cvtColor(cam.capture_array(), cv2.COLOR_RGB2BGR)
+    grab = lambda: cam.capture_array()[:, :, :3]  # RGB888 is already B,G,R in memory
 else:
     cap = cv2.VideoCapture(args.index)
     grab = lambda: cap.read()[1]

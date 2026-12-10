@@ -53,7 +53,7 @@ mkdir -p ~/pde3802_ws/src && cd ~/pde3802_ws/src
 git clone <this repo> .            # or copy the pde3802_vision folder here
 
 # 2. python deps (add --break-system-packages on Ubuntu 24.04)
-pip install ultralytics ncnn opencv-contrib-python pyyaml
+pip install ncnn opencv-contrib-python pyyaml   # no PyTorch needed: the NCNN model runs with ncnn only
 
 # 3. trained model: copy weights/best_ncnn_model from the training zip into
 #    src/pde3802_vision/models/best_ncnn_model/

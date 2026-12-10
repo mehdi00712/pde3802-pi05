@@ -168,8 +168,9 @@ def _solve_three_points(obj, img, K, dist):
 class ArucoDetector:
     def __init__(self, dictionary_name: str, marker_size_mm: float):
         d = cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, dictionary_name))
-        params = cv2.aruco.DetectorParameters()
-        self._new_api = hasattr(cv2.aruco, "ArucoDetector")
+        self._new_api = hasattr(cv2.aruco, "ArucoDetector")   # OpenCV >= 4.7
+        # OpenCV 4.6 (Ubuntu 24.04 python3-opencv) only has the old factory function
+        params = cv2.aruco.DetectorParameters() if self._new_api else cv2.aruco.DetectorParameters_create()
         self._det = cv2.aruco.ArucoDetector(d, params) if self._new_api else None
         self._dict, self._params = d, params
         s = marker_size_mm / 2

@@ -1,7 +1,7 @@
 """Start everything:  ros2 launch pde3802_vision vision.launch.py
 
 Useful overrides:
-  model_path:=/home/pi/pde3802_ws/src/pde3802_vision/models/best_ncnn_model
+  model_path:=/path/to/best_ncnn_model   (default: the model inside this package)
   image_topic:=/image_raw        (if a separate camera node already publishes images)
   use_picamera2:=true            (Raspberry Pi OS + Picamera2 instead of /dev/video0)
   rviz:=false                    (run RViz on your laptop instead of the Pi)
@@ -18,7 +18,7 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     share = get_package_share_directory("pde3802_vision")
-    default_model = os.path.expanduser("~/pde3802_ws/src/pde3802_vision/models/best_ncnn_model")
+    default_model = os.path.join(share, "models", "best_ncnn_model")   # installed by setup.py
 
     args = [
         DeclareLaunchArgument("model_path", default_value=default_model),

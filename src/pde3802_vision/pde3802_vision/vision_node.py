@@ -59,12 +59,10 @@ class VisionNode(Node):
             self.get_logger().warn("camera_calibration.yaml still has PLACEHOLDER values – "
                                    "distances will be wrong until you calibrate.")
 
-        # ---- YOLO ----
-        from ultralytics import YOLO  # imported here so the node starts faster to report config errors
-        if not os.path.exists(model_path):
-            raise FileNotFoundError(f"model_path not found: {model_path}")
-        self.model = YOLO(model_path, task="pose")
-        self.get_logger().info(f"Loaded model {model_path}  classes={self.model.names}")
+        # ---- keypoint model (NCNN, no PyTorch needed) ----
+        from pde3802_vision.pose_model import PoseModel
+        self.model = PoseModel(model_path, imgsz=self.imgsz)
+        self.get_logger().info(f"Loaded model {model_path} [{self.model.backend}]  classes={self.model.names}")
 
         # ---- ROS I/O ----
         self.tf_pub = TransformBroadcaster(self)
@@ -121,25 +119,20 @@ class VisionNode(Node):
         found = []
 
         # 1) keypoint objects (best detection per class)
-        res = self.model.predict(frame, imgsz=self.imgsz, conf=self.conf, verbose=False)[0]
-        if res.keypoints is not None and len(res.boxes):
-            best = {}
-            for i in range(len(res.boxes)):
-                name = self.model.names[int(res.boxes.cls[i])]
-                c = float(res.boxes.conf[i])
-                if name in KPT_CLASSES and (name not in best or c > best[name][0]):
-                    best[name] = (c, i)
-            for name, (c, i) in best.items():
-                xy = res.keypoints.xy[i].cpu().numpy()
-                kc = res.keypoints.conf[i].cpu().numpy() if res.keypoints.conf is not None else None
-                pose = solve_object_pose(self.models3d[name], xy, kc, self.K, self.dist, self.kpt_conf)
-                for j, (x, y) in enumerate(xy):
-                    if (kc is None or kc[j] >= self.kpt_conf) and (x > 0 or y > 0):
-                        cv2.circle(frame, (int(x), int(y)), 4, (0, 0, 255), -1)
-                        cv2.putText(frame, str(j), (int(x) + 4, int(y) - 4),
-                                    cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1)
-                if pose:
-                    found.append((name, pose))
+        best = {}
+        for d in self.model.predict(frame, conf=self.conf):
+            if d.name in KPT_CLASSES and d.name not in best:   # detections are sorted by confidence
+                best[d.name] = d
+        for name, d in best.items():
+            xy, kc = d.kpts_xy, d.kpts_conf
+            pose = solve_object_pose(self.models3d[name], xy, kc, self.K, self.dist, self.kpt_conf)
+            for j, (x, y) in enumerate(xy):
+                if kc[j] >= self.kpt_conf and (x > 0 or y > 0):
+                    cv2.circle(frame, (int(x), int(y)), 4, (0, 0, 255), -1)
+                    cv2.putText(frame, str(j), (int(x) + 4, int(y) - 4),
+                                cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1)
+            if pose:
+                found.append((name, pose))
 
         # 2) ArUco objects
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
