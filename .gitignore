@@ -1,0 +1,7 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+# large model files – upload best_ncnn_model as a GitHub Release or keep (≈12 MB is OK)
+*.pt
