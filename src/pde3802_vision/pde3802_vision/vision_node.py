@@ -69,6 +69,8 @@ class VisionNode(Node):
         self.dbg_pub = self.create_publisher(Image, "vision/debug_image", 1)
         self.smooth = EmaFilter(alpha=0.6)
         self._t_last_log = 0.0
+        self._fps = 0.0
+        self._t_prev = time.time()
 
         if self.image_topic:
             self.create_subscription(Image, self.image_topic, self.on_image, 1)
@@ -86,12 +88,9 @@ class VisionNode(Node):
             cam.start()
             self.get_logger().info("Picamera2 started (640x480)")
             return ("picam", cam)
-        cap = cv2.VideoCapture(index)
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-        if not cap.isOpened():
-            raise RuntimeError(f"Could not open /dev/video{index}")
-        self.get_logger().info(f"OpenCV camera /dev/video{index} opened")
+        from pde3802_vision.camera import LatestFrameCamera
+        cap = LatestFrameCamera(index, 640, 480)   # background thread keeps only the newest frame
+        self.get_logger().info(f"OpenCV camera /dev/video{index} opened (latest-frame mode)")
         return ("cv", cap)
 
     def on_timer(self):
@@ -147,13 +146,16 @@ class VisionNode(Node):
             self.publish_tf(name, t, q, stamp)
             draw_pose(frame, pose, self.K, self.dist, name)
 
-        self.publish_debug(frame, stamp)
         now = time.time()
+        self._fps = 0.8 * self._fps + 0.2 / max(now - self._t_prev, 1e-3)
+        self._t_prev = now
+        cv2.putText(frame, f"{self._fps:.1f} FPS", (10, 470), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+        self.publish_debug(frame, stamp)
         if now - self._t_last_log > 2.0:
             self._t_last_log = now
             txt = ", ".join(f"{n}({np.linalg.norm(p.tvec_m)*100:.0f}cm, err {p.reproj_err_px:.1f}px)"
                             for n, p in found) or "nothing"
-            self.get_logger().info(f"Detected: {txt}")
+            self.get_logger().info(f"[{self._fps:.1f} FPS] Detected: {txt}")
 
     def publish_tf(self, child, t, q, stamp):
         msg = TransformStamped()

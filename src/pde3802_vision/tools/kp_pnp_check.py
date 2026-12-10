@@ -23,6 +23,7 @@ sys.path.insert(0, PKG)
 from pde3802_vision.geometry import (ArucoDetector, build_object_models, draw_pose,  # noqa: E402
                                      load_camera, load_yaml, solve_object_pose)
 from pde3802_vision.pose_model import PoseModel  # noqa: E402  (NCNN, no PyTorch)
+from pde3802_vision.camera import LatestFrameCamera  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", default=os.path.join(PKG, "models", "best_ncnn_model"))
@@ -79,15 +80,18 @@ if args.picamera2:
     cam.start()
     grab = lambda: cam.capture_array()[:, :, :3]  # RGB888 is already B,G,R in memory
 else:
-    cap = cv2.VideoCapture(args.index)
+    cap = LatestFrameCamera(args.index, 640, 480)   # always the newest frame -> no growing lag
     grab = lambda: cap.read()[1]
 
-n = 0
+import time  # noqa: E402
+n, fps, t_prev = 0, 0.0, time.time()
 while True:
     frame = grab()
     if frame is None:
         print("camera read failed"); break
     out, lines = run(frame)
+    now = time.time(); fps = 0.8 * fps + 0.2 / max(now - t_prev, 1e-3); t_prev = now
+    cv2.putText(out, f"{fps:.1f} FPS", (10, 470), 0, 0.6, (0, 255, 0), 2)
     if lines:
         print(" | ".join(lines))
     cv2.imshow("kp_pnp_check (q=quit, s=save)", out)
