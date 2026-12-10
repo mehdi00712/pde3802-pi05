@@ -1,0 +1,17 @@
+# Camera intrinsics for the Pi camera at 640x480.
+# !!! PLACEHOLDER – replace with your own calibration !!!
+#   Option A: copy the numbers from your Lab calibration (camera_matrix / distortion).
+#   Option B: run  python3 tools/calibrate_camera.py  with a printed checkerboard.
+# Format matches the ROS camera_info YAML (so a ROS calibration file also works).
+image_width: 640
+image_height: 480
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [600.0, 0.0, 320.0,
+         0.0, 600.0, 240.0,
+         0.0, 0.0, 1.0]
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.0, 0.0, 0.0, 0.0, 0.0]

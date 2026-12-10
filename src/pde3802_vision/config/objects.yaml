@@ -1,0 +1,42 @@
+# =====================================================================
+#  PDE3802 – object models.  ALL SIZES IN MILLIMETRES.
+#  Book, stapler and ArUco sizes are measured; car keypoint spacings are estimated
+#  (wrong sizes = wrong distance in RViz, the rotation will still look ok)
+# =====================================================================
+
+# ---------- YOLO keypoint model ----------
+model:
+  path: models/best_ncnn_model   # folder from the Colab zip (weights/best_ncnn_model)
+  imgsz: 640
+  conf: 0.5                      # min box confidence
+  kpt_conf: 0.5                  # min keypoint confidence to use a point in solvePnP
+
+# ---------- Keypoint objects ----------
+# Keypoint index -> meaning, exactly as labelled in Roboflow.
+# Object frame (ROS convention, origin = centre of object):
+#   book    : x = right edge direction, y = towards title (top) edge, z = out of the cover
+#   car     : x = forward (headlights), y = left, z = up
+#   stapler : x = forward (metal head), y = left, z = up
+book:
+  width: 190.0    # measured 19 cm  cover width  (spine edge -> opposite edge)
+  height: 280.0   # measured 28 cm  cover height (title edge -> bottom edge)
+  # k0 top-left, k1 top-right, k2 bottom-right, k3 bottom-left (top = title edge, left = spine)
+
+car:
+  headlight_spacing: 45.0   # estimated from 5.5 cm body width (headlights sit inside the edges)
+  spoiler_spacing: 50.0     # estimated from 5.5 cm body width
+  length: 105.0             # estimated from 12 cm body length (headlight line -> spoiler line)
+  # k0 left headlight, k1 right headlight, k4 left spoiler tip, k5 right spoiler tip
+
+stapler:
+  front_width: 20.0   # measured 2 cm  width across the front end (top view)
+  length: 87.0        # measured 8.7 cm  front end -> back end
+  # k2 front-left corner, k3 front-right corner, k4 back-end centre
+
+# ---------- ArUco objects ----------
+aruco:
+  dictionary: DICT_4X4_50
+  marker_size: 35.0      # measured 3.5 cm  printed black square, edge to edge
+  markers:
+    0: aruco_object_1    # marker ID -> TF frame name (rename to your objects, e.g. mug)
+    1: aruco_object_2
