@@ -7,7 +7,7 @@ A Raspberry Pi camera detects **5 objects** and publishes each one as a **ROS 2 
 | Book | YOLOv8-pose keypoints (4 cover corners) + `solvePnP` | `book` |
 | Toy car | YOLOv8-pose keypoints (2 headlights + 2 spoiler tips) + `solvePnP` | `car` |
 | Stapler | YOLOv8-pose keypoints (2 front corners + back centre) + P3P | `stapler` |
-| ArUco object 1 | ArUco marker ID 0 (`DICT_4X4_50`) + `solvePnP (IPPE_SQUARE)` | `aruco_object_1` |
+| ArUco object 1 | ArUco marker ID 0 (`DICT_5X5_50`) + `solvePnP (IPPE_SQUARE)` | `aruco_object_1` |
 | ArUco object 2 | ArUco marker ID 1 | `aruco_object_2` |
 
 TF tree: `camera_link → camera_optical_frame → {book, car, stapler, aruco_object_1, aruco_object_2}`

@@ -35,7 +35,7 @@ stapler:
 
 # ---------- ArUco objects ----------
 aruco:
-  dictionary: DICT_4X4_50
+  dictionary: DICT_5X5_50
   marker_size: 35.0      # measured 3.5 cm  printed black square, edge to edge
   markers:
     0: aruco_object_1    # marker ID -> TF frame name (rename to your objects, e.g. mug)
