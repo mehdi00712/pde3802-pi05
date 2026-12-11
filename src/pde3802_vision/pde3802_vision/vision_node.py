@@ -1,7 +1,7 @@
 """ROS 2 node: camera -> YOLOv8-pose (book/car/stapler) + ArUco -> TF frames.
 
 Publishes
-  /tf                    camera_optical_frame -> book | car | stapler | aruco_object_1 | aruco_object_2
+  /tf                    camera_optical_frame -> book | car | stapler | pencil_holder | zippo
   /vision/debug_image    camera image with keypoints + axes drawn (view in RViz or rqt_image_view)
 
 Parameters (set in launch/vision.launch.py)

@@ -38,5 +38,5 @@ aruco:
   dictionary: DICT_5X5_50
   marker_size: 35.0      # measured 3.5 cm  printed black square, edge to edge
   markers:
-    0: aruco_object_1    # marker ID -> TF frame name (rename to your objects, e.g. mug)
-    1: aruco_object_2
+    0: pencil_holder     # marker ID 0 is stuck on the pencil holder -> TF frame "pencil_holder"
+    1: zippo             # marker ID 1 is stuck on the Zippo lighter  -> TF frame "zippo"
