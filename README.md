@@ -107,6 +107,8 @@ When the demo runs, an RViz window opens with the Fixed Frame set to `camera_lin
 |---|---|
 | ![pencil holder](docs/images/pencil_holder_tf.jpg) | ![zippo](docs/images/zippo_tf.jpg) |
 
+**Demo video:** https://youtu.be/h3nj7zKjZ0g
+
 Model training curves and test-set predictions are in `docs/` (`results.png`, `confusion_matrix.png`, `test_preds/`).
 
 ## 7. Troubleshooting
