@@ -165,3 +165,7 @@ docs/                               # training results and demo screenshots
 |---|---|---|
 | Muhammad Mehdi Bhoyroo | M00983496 | Image collection and Roboflow keypoint labelling; YOLOv8-pose training in Colab; NCNN inference without PyTorch (`pose_model.py`); ROS 2 node, solvePnP/P3P pose estimation and TF publishing; Raspberry Pi and Docker setup, one-command start script (`pi_start.sh`); GitHub repository and README |
 | Veedoorsingh Gopal | M01013795 | ArUco markers (printing, fixing on the pencil holder and Zippo); measuring the objects; testing on the Pi, demo screenshots and video |
+
+## 11. AI use declaration
+
+We used Claude (Anthropic) as an assistant for research, debugging, and help with writing parts of the code. We reviewed, tested and edited everything, and we collected and labelled the dataset, trained the model, set up and tested the system on the Raspberry Pi, and ran the demo ourselves. Everything else was done by us.
