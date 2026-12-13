@@ -163,8 +163,8 @@ docs/                               # training results and demo screenshots
 
 | Member | Student no. | Responsibilities |
 |---|---|---|
-| Muhammad Mehdi Bhoyroo | M00983496 | Image collection and Roboflow keypoint labelling; YOLOv8-pose training in Colab; NCNN inference without PyTorch (`pose_model.py`); ROS 2 node, solvePnP/P3P pose estimation and TF publishing; Raspberry Pi and Docker setup, one-command start script (`pi_start.sh`); GitHub repository and README |
-| Veedoorsingh Gopal | M01013795 | ArUco markers (printing, fixing on the pencil holder and Zippo); measuring the objects; testing on the Pi, demo screenshots and video |
+| Muhammad Mehdi Bhoyroo | M00983496 | Dataset images and keypoint labelling in Roboflow; model training in Colab and NCNN export; code to run the model without PyTorch (`pose_model.py`); pose estimation (solvePnP / P3P) and ArUco detection; ROS 2 node, launch file and RViz setup; Raspberry Pi and Docker setup, `pi_start.sh`; GitHub repository and README |
+| Veedoorsingh Gopal | M01013795 | Measuring the objects for the 3D models; printing and attaching the ArUco markers; testing on the Pi, demo photos and backup video |
 
 ### Contribution
 
