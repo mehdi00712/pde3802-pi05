@@ -64,7 +64,7 @@ pip install ncnn opencv-contrib-python pyyaml
 
 1. **Object sizes** in `config/objects.yaml` are measured with a ruler: book 190 × 280 mm, car 120 × 55 mm, stapler 87 × 20 mm, ArUco black square 35 mm.
 2. **ArUco markers** are `DICT_5X5_50`, ID 0 on the pencil holder and ID 1 on the Zippo. To print new ones, run `python3 tools/make_aruco.py`, print at **100% scale**, and measure the black square.
-3. **Camera calibration**: `config/camera_calibration.yaml` holds approximate intrinsics for the USB webcam (fx = fy = 600 px, centre 320, 240), not a full checkerboard calibration. We checked them with a ruler: the book at 30 cm reads about 0.30 m. To recalibrate, run `python3 tools/calibrate_camera.py --cols 9 --rows 6 --square 25`.
+3. **Camera calibration**: `config/camera_calibration.yaml` holds approximate intrinsics for the USB webcam (fx = fy = 600 px, centre 320, 240). We checked them with a ruler: the book at 30 cm reads about 0.30 m, and at exactly 40 cm it reads 0.397 m. We also tried a checkerboard calibration three times (`tools/calibrate_camera.py`, 9 x 6 inner corners, 25 mm squares). The best result had a focal length of 941 px instead of 600 px, which would read the book at 40 cm as about 0.6 m, so we kept the approximate values that the ruler showed were more accurate.
 
 ## 5. Run
 
@@ -154,7 +154,7 @@ docs/                               # training results and demo screenshots
 
 * **Stapler orientation is the least accurate.** With only 3 keypoints on a narrow object, P3P is sensitive to keypoint noise. In simulation with 1 px noise, position error was about 8 mm but heading error was about 10°. Smoothing reduces the jitter. A 4th keypoint, such as a back corner, would fix this.
 * Some labels in the dataset are approximate. On a few blurry stapler images it was hard to tell the front from the back.
-* Depth accuracy depends on the camera calibration and the measured object sizes. We used approximate intrinsics, checked at 30 cm, instead of a full checkerboard calibration, so errors grow at the edges of the image and at longer distances.
+* Depth accuracy depends on the camera calibration and the measured object sizes. Our checkerboard calibration attempts were less accurate than our approximate intrinsics (see section 4), so errors may grow at the edges of the image. Redoing the calibration with a rigid board and more varied poses is future work.
 * The pose comes from one camera at a time, so an object whose keypoints are hidden loses its frame until they are visible again.
 * **Speed**: on the Pi 4 CPU, detection runs at about 2–3 FPS alone and about 0.7 FPS with RViz on the same Pi. Re-exporting the model at 320 px or running RViz on a laptop would make it faster.
 * The car's 3D model uses estimated keypoint spacings (headlights 45 mm, spoiler 50 mm). Measuring these exactly would improve its orientation.
